@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin the Wheel & Win!</title>
+    <script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color-start: #1a023e;
+            --bg-color-end: #000000;
+            --primary-color: #ff00ff;
+            --secondary-color: #00ffff;
+            --text-color: #ffffff;
+            --glow-color: rgba(255, 0, 255, 0.8);
+            --secondary-glow-color: rgba(0, 255, 255, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle, var(--bg-color-start), var(--bg-color-end));
+            color: var(--text-color);
+            text-align: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        /* --- यहाँ H1 स्टाइल में बदलाव किया गया है --- */
+        h1 {
+            font-size: 2.5em;
+            font-weight: 600; /* फॉन्ट की मोटाई कम की गई */
+            line-height: 1.2;
+            
+            /* गोल्डन ग्रेडिएंट कलर */
+            background: linear-gradient(45deg, #FCE57F, #FFD700, #FFAA00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            
+            /* हल्का शैडो ताकि टेक्स्ट साफ दिखे */
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            
+            /* नया शाइन एनिमेशन */
+            background-size: 200% auto;
+            animation: shine 5s linear infinite;
+        }
+
+        /* --- नया शाइन एनिमेशन --- */
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 60px;
+            background-color: var(--secondary-color);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+            filter: drop-shadow(0 0 10px var(--secondary-glow-color));
+        }
+
+        #spinWheel {
+            width: 100%;
+            height: 100%;
+            transition: transform 5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        .wheel-center-button {
+            position: absolute;
+            width: 25%;
+            height: 25%;
+            z-index: 5;
+        }
+
+        .spin-btn {
+            padding: 15px 40px;
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--text-color);
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px var(--glow-color);
+            transition: all 0.3s ease;
+        }
+
+        .spin-btn:hover {
+            box-shadow: 0 0 30px var(--glow-color), 0 0 40px var(--secondary-glow-color);
+            transform: translateY(-5px);
+        }
+
+        .spin-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--bg-color-start);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 30px var(--glow-color);
+            width: 90%;
+            max-width: 400px;
+            animation: fadeIn 0.5s;
+        }
+
+        .modal h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+            text-shadow: 0 0 10px var(--secondary-glow-color);
+        }
+        
+        #prizeName {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        .instruction-text {
+            margin: 20px 0;
+            font-size: 1.1em;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .whatsapp-btn {
+            background-color: #25D366;
+            box-shadow: 0 0 15px #25D366;
+        }
+        .whatsapp-btn:hover {
+            box-shadow: 0 0 25px #25D366;
+            transform: scale(1.05);
+        }
+
+        .form-container input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--secondary-color);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            font-size: 1em;
+        }
+        
+        .form-container input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+        .submit-btn:hover {
+            box-shadow: 0 0 25px var(--glow-color);
+            transform: scale(1.05);
+        }
+        
+        #successMessage {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        @media (max-width: 480px) {
+            h1 { font-size: 2em; }
+            .spin-btn { font-size: 1.2em; padding: 12px 30px; }
+            .modal h2 { font-size: 1.5em; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Spin the Wheel & Win a Guaranteed Prize!</h1>
+
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <img id="spinWheel" src="spin.png" alt="Spinning Wheel">
+            <img src="button.png" alt="Center Button" class="wheel-center-button">
+        </div>
+
+        <button id="spinBtn" class="spin-btn">SPIN NOW</button>
+    </div>
+
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            
+            <div id="claimSection">
+                <h2>Congratulations!</h2>
+                <p>You won <span id="prizeName">A Surprise Gift!</span></p>
+                
+                <p class="instruction-text">To claim this prize, fill your details and share with your 10 friends.</p>
+
+                <form id="userForm" class="form-container">
+                    <input type="text" id="userName" placeholder="Enter Your Name" required>
+                    <input type="tel" id="userMobile" placeholder="Enter Your Mobile Number" required>
+                    
+                    <button type="button" id="whatsappShareBtn" class="action-button whatsapp-btn">Share on WhatsApp</button>
+                    <button type="submit" class="action-button submit-btn">Submit Claim</button>
+                </form>
+            </div>
+            
+            <div id="successMessage">
+                 <h2>Your prize claim has been submitted successfully!</h2>
+                 <p>Congratulations again! You will be contacted soon.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const spinBtn = document.getElementById('spinBtn');
+        const spinWheel = document.getElementById('spinWheel');
+        const resultModal = document.getElementById('resultModal');
+        const prizeName = document.getElementById('prizeName');
+        const whatsappShareBtn = document.getElementById('whatsappShareBtn');
+        const claimSection = document.getElementById('claimSection');
+        const userForm = document.getElementById('userForm');
+        const successMessage = document.getElementById('successMessage');
+
+        const jsConfetti = new JSConfetti();
+        
+        const prizes = [
+            { name: "₹100 PayTM Cash",       degree: 15 },
+            { name: "Movie Ticket",          degree: 45 },
+            { name: "iPhone 14",             degree: 75 },
+            { name: "Samsung TV",            degree: 105 },
+            { name: "Smartwatch",            degree: 135 },
+            { name: "Bluetooth Speaker",     degree: 165 },
+            { name: "AirPods",               degree: 195 },
+            { name: "Amazon Voucher ₹50",    degree: 255 },
+            { name: "Free Coffee Coupon",    degree: 285 },
+            { name: "20% Discount Voucher",  degree: 315 },
+            { name: "Surprise Gift Box",     degree: 345 }
+        ];
+
+        let isSpinning = false;
+        let hasShared = false;
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.style.cursor = 'not-allowed';
+            spinBtn.style.opacity = '0.7';
+
+            const randomIndex = Math.floor(Math.random() * prizes.length);
+            const winningPrize = prizes[randomIndex];
+
+            const fullRotations = Math.floor(Math.random() * 5) + 5; 
+            const finalRotation = (fullRotations * 360) + (360 - winningPrize.degree);
+
+            spinWheel.style.transform = `rotate(${finalRotation}deg)`;
+
+            spinWheel.addEventListener('transitionend', () => {
+                prizeName.textContent = winningPrize.name;
+                resultModal.style.display = 'flex';
+                jsConfetti.addConfetti({
+                    emojis: ['🎉', '🎊', '🎁', '⭐', '🎈'],
+                });
+                
+                spinWheel.style.transition = 'none';
+                spinWheel.style.transform = `rotate(${finalRotation % 360}deg)`;
+                setTimeout(() => {
+                    spinWheel.style.transition = 'transform 5s cubic-bezier(0.25, 0.1, 0.25, 1)';
+                }, 50);
+
+            }, { once: true });
+        });
+
+        whatsappShareBtn.addEventListener('click', () => {
+            hasShared = true;
+            whatsappShareBtn.textContent = "Shared Successfully!";
+            whatsappShareBtn.style.backgroundColor = '#128C7E';
+
+            const shareText = encodeURIComponent("I just won a real prize on this Spin & Win page! Try your luck too! " + window.location.href);
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${shareText}`;
+            window.open(whatsappUrl, '_blank');
+        });
+        
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!hasShared) {
+                alert('Please share on WhatsApp first to claim your prize.');
+                return;
+            }
+
+            const userName = document.getElementById('userName').value;
+            const userMobile = document.getElementById('userMobile').value;
+            
+            if(userName && userMobile) {
+                claimSection.style.display = 'none';
+                successMessage.style.display = 'block';
+            } else {
+                alert("Please fill in all the details.");
+            }
+        });
+
+    </script>
+</body>
+</html>
+<script type="text/javascript">
+	atOptions = {
+		'key' : 'cfa9b5a2ec2989599dd25c8fa8924397',
+		'format' : 'iframe',
+		'height' : 60,
+		'width' : 468,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/cfa9b5a2ec2989599dd25c8fa8924397/invoke.js"></script>
+<script type="text/javascript">
+	atOptions = {
+		'key' : 'cfa9b5a2ec2989599dd25c8fa8924397',
+		'format' : 'iframe',
+		'height' : 60,
+		'width' : 468,
+		'params' : {}
+	};
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/cfa9b5a2ec2989599dd25c8fa8924397/invoke.js"></script>
